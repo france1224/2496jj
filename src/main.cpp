@@ -8,8 +8,8 @@
 // Chassis constructor
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
-    {-1, -20, -12},     // Left Chassis Ports (negative port will reverse it!)
-    {10, 15, 14},  // Right Chassis Ports (negative port will reverse it!)
+    {-10, -9, -8},     // Left Chassis Ports (negative port will reverse it!)
+    {1, 2, 3},  // Right Chassis Ports (negative port will reverse it!)
 
     7,      // IMU Port
     3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
@@ -30,6 +30,8 @@ ez::Drive chassis(
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
+
+  lift.tare_position(); // Reset lift encoder to 0
   // Print our branding over your terminal :D
   ez::ez_template_print();
 
@@ -240,33 +242,57 @@ void ez_template_extras() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
-  // This is preference to what you like to drive on
+  // Motor brake mode, choose 1
   chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+
+  bool claw_open = false;
+
+
 
   while (true) {
     // Gives you some extras to make EZ-Template ezier
     ez_template_extras();
 
-    //chassis.opcontrol_tank();  // Tank control
+      chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+
     chassis.opcontrol_arcade_standard(ez::SPLIT);   // Standard split arcade
     // chassis.opcontrol_arcade_standard(ez::SINGLE);  // Standard single arcade
     // chassis.opcontrol_arcade_flipped(ez::SPLIT);    // Flipped split arcade
     // chassis.opcontrol_arcade_flipped(ez::SINGLE);   // Flipped single arcade
+      //chassis.opcontrol_tank();  // Tank control
 
     // . . .
     // Put more user control code here!
     // . . .
 
+
+    if(master.get_digital_new_press(DIGITAL_Y)){
+      claw_open = !claw_open;
+    }
+
+    if(claw_open==true){ 
+      claw.set_value(true);
+    } else if (claw_open==false){ 
+      claw.set_value(false);
+    }
+
+
     if(master.get_digital(DIGITAL_L1)) {
-      lift.move(82);
-      lift2.move(-82);
+      lift.set_brake_mode(MOTOR_BRAKE_HOLD);
+      lift2.set_brake_mode(MOTOR_BRAKE_HOLD);
+      lift.move(100);
+      lift2.move(-100);
     } else if(master.get_digital(DIGITAL_L2)) {
-      lift.move(-82);
-      lift2.move(82);
+      lift.move(-50);
+      lift2.move(50);
+        lift.set_brake_mode(MOTOR_BRAKE_COAST);
+  lift2.set_brake_mode(MOTOR_BRAKE_COAST);
     } else {
       lift.move(0);
       lift2.move(0);
     }
+
+  
 
     pros::delay(ez::util::DELAY_TIME);  // This is used for timer calculations!  Keep this ez::util::DELAY_TIME
   }
