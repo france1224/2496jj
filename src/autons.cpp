@@ -49,7 +49,7 @@ void default_constants() {
 
 
 //Autos!!
-void auton_1(){
+void auton_goalonleft(){
   chassis.pid_drive_set(9_in, 70,false);
   chassis.pid_wait();
   pros::delay(500);
@@ -61,28 +61,65 @@ void auton_1(){
   chassis.pid_wait();
   chassis.pid_drive_set(21_in, 70, false);
   chassis.pid_wait();
-  chassis.pid_turn_set(-12_deg, 60);
+  chassis.pid_turn_set(-10_deg, 60);
   chassis.pid_wait();
-  chassis.pid_drive_set(7.3_in, 20, false);
-  chassis.pid_wait();
-  pros::delay(500);
+  chassis.pid_drive_set(7_in, 16, false);
+  chassis.pid_wait_until(6.7_in);
+ // pros::delay(500);
   claw.set_value(false);
   pros::delay(500);
-  lift.move_relative(500,100);
-  lift2.move_relative(-500,100);
-  chassis.pid_turn_set(-121_deg,60);
+  lift.move_relative(600,100);
+  lift2.move_relative(-600,100);
+  chassis.pid_turn_set(-123_deg,70);
   chassis.pid_wait();
-  chassis.pid_drive_set(12_in,70,false);
+  chassis.pid_drive_set(12_in,30,false);
   chassis.pid_wait();
-  lift.move_relative(-550,100);
-  lift2.move_relative(550, 100);
+  lift.move_relative(-650,100);
+  lift2.move_relative(650, 100);
   pros::delay(500);
   claw.set_value(true);
-  chassis.pid_drive_set(-10_in,100,false);
+  chassis.pid_drive_set(-10_in,127,false);
   chassis.pid_wait();
-  chassis.pid_turn_set(-180_deg,70,false);
+  chassis.pid_turn_set(24_deg,100,false);
   chassis.pid_wait();
-  chassis.pid_drive_set(-36_in,100,false);
+  chassis.pid_drive_set(-36_in,127,false);
+  chassis.pid_wait();
+  chassis.pid_drive_set(7_in,127,false);
+  chassis.pid_wait();
+  chassis.pid_drive_set(-15_in,127,false);
+  chassis.pid_wait();
+  chassis.pid_drive_set(15_in,127,false); //done?
+}
+
+void auton_goalonright(){
+  chassis.pid_drive_set(9_in, 70,false);
+  chassis.pid_wait();
+  pros::delay(500);
+    claw.set_value(true);
+  pros::delay(500);
+  chassis.pid_drive_set(-3_in, 70,false);
+  chassis.pid_wait();
+  chassis.pid_turn_set(60_deg, 70);
+  chassis.pid_wait();
+  chassis.pid_drive_set(21_in, 70, false);
+  chassis.pid_wait();
+  chassis.pid_turn_set(-12_deg, 60);
+  chassis.pid_wait();
+  chassis.pid_drive_set(7_in, 16, false);
+  chassis.pid_wait_until(6.3_in);
+ // pros::delay(500);
+  claw.set_value(false);
+  pros::delay(500);
+  lift.move_relative(600,100);
+  lift2.move_relative(-600,100);
+  chassis.pid_turn_set(-123_deg,70);
+  chassis.pid_wait();
+  chassis.pid_drive_set(12_in,30,false);
+  chassis.pid_wait();
+  lift.move_relative(-650,100);
+  lift2.move_relative(650,100);
+  pros::delay(500);
+  claw.set_value(true);
 }
 
 ///

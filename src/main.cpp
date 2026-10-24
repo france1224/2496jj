@@ -131,14 +131,14 @@ void autonomous() {
   It is possible to get perfectly consistent results without tracking wheels,
   but it is also possible to have extremely inconsistent results without tracking wheels.
   When you don't use tracking wheels, you need to:
-   - avoid wheel slip
+   - avoid wheel slip-
    - avoid wheelies
    - avoid throwing momentum around (super harsh turns, like in the example below)
   You can do cool curved motions, but you have to give your robot the best chance
   to be consistent
   */
    //     ez::as::auton_selector.selected_auton_call(); 
-   auton_1();
+   auton_goalonright();
 }
 
 /**
