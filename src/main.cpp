@@ -1,17 +1,19 @@
 #include "main.h"
+#include "autons.hpp"
 
 /////
 // For installation, upgrading, documentations, and tutorials, check out our website!
 // https://ez-robotics.github.io/EZ-Template/
 /////
-
+ez::tracking_wheel right_tracker(19, 2.75, 1.460, 1); //parallel 
+ez::tracking_wheel horiz_tracker( 4,2.75, -1.64,1);  // perpendicular
 // Chassis constructor
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
     {-10, -9, -8},     // Left Chassis Ports (negative port will reverse it!)
     {1, 2, 3},  // Right Chassis Ports (negative port will reverse it!)
 
-    7,      // IMU Port
+    17,      // IMU Port
     3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
     450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
@@ -26,6 +28,9 @@ ez::Drive chassis(
 /**
  * Runs initialization code. This occurs as soon as the program is started.
  *
+ * NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+ * 
+ * N HYHY
  * All other competition modes are blocked by initialize; it is recommended
  * to keep execution time for this mode under a few seconds.
  */
@@ -40,11 +45,8 @@ void initialize() {
   // Look at your horizontal tracking wheel and decide if it's in front of the midline of your robot or behind it
   //  - change `back` to `front` if the tracking wheel is in front of the midline
   //  - ignore this if you aren't using a horizontal tracker
-  // chassis.odom_tracker_back_set(&horiz_tracker);
-  // Look at your vertical tracking wheel and decide if it's to the left or right of the center of the robot
-  //  - change `left` to `right` if the tracking wheel is to the right of the centerline
-  //  - ignore this if you aren't using a vertical tracker
-  // chassis.odom_tracker_left_set(&vert_tracker);
+  chassis.odom_tracker_right_set(&right_tracker);   // parallel wheel, right of center
+chassis.odom_tracker_back_set(&horiz_tracker);    // use _front_set if it's ahead of the center line
 
   // Configure your chassis controls
   chassis.opcontrol_curve_buttons_toggle(true);   // Enables modifying the controller curve with buttons on the joysticks
@@ -53,6 +55,7 @@ void initialize() {
 
   // Set the drive to your own constants from autons.cpp!
   default_constants();
+  chassis.odom_enable(true);
 
   // These are already defaulted to these buttons, but you can change the left/right curve buttons here!
   // chassis.opcontrol_curve_buttons_left_set(pros::E_CONTROLLER_DIGITAL_LEFT, pros::E_CONTROLLER_DIGITAL_RIGHT);  // If using tank, only the left side is used.
@@ -108,7 +111,7 @@ void competition_initialize() {
  * Runs the user autonomous code. This function will be started in its own task
  * with the default priority and stack size whenever the robot is enabled via
  * the Field Management System or the VEX Competition Switch in the autonomous
- * mode. Alternatively, this function may be called in initialize or opcontrol
+ * mode. Alternatively, this functioninay be called in initialize or opcontrol
  * for non-competition testing purposes.
  *
  * If the robot is disabled or communications is lost, the autonomous task
@@ -134,8 +137,8 @@ void autonomous() {
   You can do cool curved motions, but you have to give your robot the best chance
   to be consistent
   */
-
-  ez::as::auton_selector.selected_auton_call();  // Calls selected auton from autonomous selector
+   //     ez::as::auton_selector.selected_auton_call(); 
+   auton_1();
 }
 
 /**
@@ -266,7 +269,7 @@ void opcontrol() {
     // . . .
 
 
-    if(master.get_digital_new_press(DIGITAL_Y)){
+    if(master.get_digital_new_press(DIGITAL_R1)){
       claw_open = !claw_open;
     }
 
