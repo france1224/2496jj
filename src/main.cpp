@@ -10,11 +10,11 @@ ez::tracking_wheel horiz_tracker( 4,2.75, -1.64,1);  // perpendicular
 // Chassis constructor
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
-    {-10, -9, -8},     // Left Chassis Ports (negative port will reverse it!)
-    {1, 2, 3},  // Right Chassis Ports (negative port will reverse it!)
+    {-1, -2, -3},     // Left Chassis Ports (negative port will reverse it!)
+    {10, 9, 8},  // Right Chassis Ports (negative port will reverse it!)
 
-    17,      // IMU Port
-    3.25,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
+    16,      // IMU Port
+    2.75,  // Wheel Diameter (Remember, 4" wheels without screw holes are actually 4.125!)
     450);   // Wheel RPM = cartridge * (motor gear / wheel gear)
 
 // Uncomment the trackers you're using here!
@@ -63,9 +63,9 @@ chassis.odom_tracker_back_set(&horiz_tracker);    // use _front_set if it's ahea
 
   // Autonomous Selector using LLEMU
   ez::as::auton_selector.autons_add({
-      {"Drive\n\nDrive forward and come back", drive_example},
-      {"Turn\n\nTurn 3 times.", turn_example},
-      {"Drive and Turn\n\nDrive forward, turn, come back", drive_and_turn},
+      // {"Drive\n\nDrive forward and come back", drive_example},
+      // {"Turn\n\nTurn 3 times.", turn_example},
+      {"Drive and Turn\n\nDrive forward, turn, come back", auton_goalonright},
       {"Drive and Turn\n\nSlow down during drive", wait_until_change_speed},
       {"Swing Turn\n\nSwing in an 'S' curve", swing_example},
       {"Motion Chaining\n\nDrive forward, turn, and come back, but blend everything together :D", motion_chaining},
@@ -137,8 +137,8 @@ void autonomous() {
   You can do cool curved motions, but you have to give your robot the best chance
   to be consistent
   */
-   //     ez::as::auton_selector.selected_auton_call(); 
-   auton_goalonright();
+//ez::as::auton_selector.selected_auton_call(); 
+ auton_goalonright();
 }
 
 /**
@@ -256,7 +256,7 @@ void opcontrol() {
     // Gives you some extras to make EZ-Template ezier
     ez_template_extras();
 
-      chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+      // chassis.drive_brake_set(MOTOR_BRAKE_COAST);
 
     chassis.opcontrol_arcade_standard(ez::SPLIT);   // Standard split arcade
     // chassis.opcontrol_arcade_standard(ez::SINGLE);  // Standard single arcade
@@ -268,17 +268,20 @@ void opcontrol() {
     // Put more user control code here!
     // . . .
 
-
-    if(master.get_digital_new_press(DIGITAL_R1)){
-      claw_open = !claw_open;
+     if(master.get_digital(DIGITAL_R1)) {
+      claw.move(127);
+    } else if(master.get_digital(DIGITAL_R2)) {
+       toggle.move(127);
+      claw.move(-127);
+    } else {
+      claw.move(0);
+      toggle.move(0);
     }
 
-    if(claw_open==true){ 
-      claw.set_value(true);
-    } else if (claw_open==false){ 
-      claw.set_value(false);
+    if(lift.get_position()>1154){
+      lift.brake();
+      lift2.brake();
     }
-
 
     if(master.get_digital(DIGITAL_L1)) {
       lift.set_brake_mode(MOTOR_BRAKE_HOLD);

@@ -15,14 +15,14 @@ const int SWING_SPEED = 110;
 ///
 void default_constants() {
   // P, I, D, and Start I
-  chassis.pid_drive_constants_set(150, 0.0, 136);         // Fwd/rev constants, used for odom and non odom motions
- chassis.pid_heading_constants_set(5.0, 0.0, 50.0);       // Holds the robot straight while going forward without odom
-  chassis.pid_turn_constants_set(10.0, 0.0, 70.0, 0.0);     // Turn in place constants
+ chassis.pid_heading_constants_set(24.0, 0.0, 20.0);
+chassis.pid_drive_constants_set(16.0, 0.0, 140.0);    // Fwd/rev constants, used for odom and non odom motions
+  chassis.pid_turn_constants_set(3.0, 0.05, 19.5, 15.0);  // Turn in place constants
   chassis.pid_swing_constants_set(6.0, 0.0, 65.0);           // Swing constants
   chassis.pid_odom_angular_constants_set(6.5, 0.0, 52.5);    // Angular control for odom motions
   chassis.pid_odom_boomerang_constants_set(5.8, 0.0, 32.5);  // Angular control for boomerang motions
   // Exit conditions
-  chassis.pid_turn_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
+  chassis.pid_turn_exit_condition_set(15_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
   chassis.pid_drive_exit_condition_set(50_ms, 1_in, 250_ms, 3_in, 500_ms, 500_ms);
   chassis.pid_odom_turn_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 750_ms);
@@ -49,107 +49,215 @@ void default_constants() {
 
 
 //Autos!!
-void auton_goalonleft(){
-  chassis.pid_drive_set(9_in, 70,false);
+void auton_farside(){
+chassis.pid_drive_set(-0.5, 127,false);
+   //Drive into the wall to make sure the robot is aligned
   chassis.pid_wait();
-  pros::delay(500);
-    claw.set_value(true);
-  pros::delay(500);
-  chassis.pid_drive_set(-4_in, 70,false);
+  claw.move(127);
+  lift.move_absolute(2000,127);
+  lift2.move_absolute(-2000,127);
+   //flip toggles down to alliance color
+  pros::delay(1200);
+  chassis.pid_drive_set(19_in, 70,true); 
   chassis.pid_wait();
-  chassis.pid_turn_set(40_deg, 70);
+  lift.move_absolute(400,100);
+  lift2.move_absolute(-400,100);
+  pros::delay(200);
+  chassis.pid_turn_set(-90_deg, 50);
+   //turn to goal
   chassis.pid_wait();
-  chassis.pid_drive_set(21_in, 70, false);
+    pros::delay(50);
+  chassis.pid_drive_set(7.2_in, 40,false); 
+  //drive into goal without going too far in
   chassis.pid_wait();
-  chassis.pid_turn_set(-10_deg, 60);
-  chassis.pid_wait();
-  chassis.pid_drive_set(7_in, 16, false);
-  chassis.pid_wait_until(6.7_in);
- // pros::delay(500);
-  claw.set_value(false);
-  pros::delay(500);
-  lift.move_relative(600,100);
-  lift2.move_relative(-600,100);
-  chassis.pid_turn_set(-123_deg,70);
-  chassis.pid_wait();
-  chassis.pid_drive_set(12_in,30,false);
-  chassis.pid_wait();
-  lift.move_relative(-650,100);
-  lift2.move_relative(650, 100);
-  pros::delay(500);
-  claw.set_value(true);
-  chassis.pid_drive_set(-10_in,127,false);
-  chassis.pid_wait();
-  chassis.pid_turn_set(24_deg,100,false);
-  chassis.pid_wait();
-  chassis.pid_drive_set(-36_in,127,false);
-  chassis.pid_wait();
-  chassis.pid_drive_set(7_in,127,false);
-  chassis.pid_wait();
-  chassis.pid_drive_set(-15_in,127,false);
-  chassis.pid_wait();
-  chassis.pid_drive_set(15_in,127,false); //done?
+  pros::delay(50);
+  lift.move_relative(-2000,50);
+  lift2.move_relative(2000,50); 
+  //score pin into goal
+  pros::delay(300);
+  claw.move(-127); 
+  //open claw to release pin
+  pros::delay(100);
+  chassis.pid_drive_set(-8_in, 85,false);
+  chassis.pid_wait();  
 }
+//   chassis.pid_drive_set(9_in, 70,false); //drive to goal
+//   chassis.pid_wait();
+//   pros::delay(500);
+// claw.set_value(true); // pin preload in the goal
+// pros::delay(500);
+// chassis.pid_drive_set(-4_in, 70,false);
+//  chassis.pid_wait();
+// chassis.pid_turn_set(45_deg, 70); //turn to pin and cup slightly forward
+// chassis.pid_wait();
+//  chassis.pid_drive_set(21_in, 70, false);
+// chassis.pid_wait();
+// chassis.pid_turn_set(75_deg, 60);
+// chassis.pid_wait();
+// chassis.pid_drive_set(7_in, 16, false); //slow down to not knock over pin and cup
+// chassis.pid_wait_until(6.7_in); //grab the pin once close enough
+// claw.set_value(false);
+//   // // pros::delay(500);
+//   // // lift.move_relative(600,100);
+//   // // lift2.move_relative(-600,100); //lift up the lift so it doesn't drag on the ground
+//   // // chassis.pid_turn_set(-123_deg,70); //Turn to the goal
+//   // // chassis.pid_wait();
+//   // // chassis.pid_drive_set(12_in,30,false); 
+//   // // chassis.pid_wait();
+//   // // lift.move_relative(-650,100); //lower the lift onto the goal
+//   // // lift2.move_relative(650, 100);
+//   // // pros::delay(500);
+//   // // claw.set_value(true); //drop the pin and cup onto the goal
+//   // // chassis.pid_drive_set(-10_in,127,false);
+//   // // chassis.pid_wait();
+//   // // chassis.pid_turn_set(24_deg,100,false); //turn to the toggle
+//   // // chassis.pid_wait();
+//   // // chassis.pid_drive_set(-36_in,127,false); //flip the toggle to the opposing alliance color
+//   // // chassis.pid_wait();
+//   // // chassis.pid_drive_set(7_in,127,false);
+//   // // chassis.pid_wait();
+//   // // chassis.pid_drive_set(-15_in,127,false); //flip the toggle one more time to flip it to our alliance color
+//   // // chassis.pid_wait();
+//   // // chassis.pid_drive_set(15_in,127,false); 
+ //}
 
 void auton_goalonright(){
-  chassis.pid_drive_set(9_in, 70,false);
+  chassis.pid_drive_set(-0.5, 127,false);
+   //Drive into the wall to make sure the robot is aligned
   chassis.pid_wait();
+  claw.move(127);
+  lift.move_absolute(2000,127);
+  lift2.move_absolute(-2000,127);
+   //flip toggles down to alliance color
+  pros::delay(1200);
+  chassis.pid_drive_set(19_in, 70,true); 
+  chassis.pid_wait();
+  lift.move_absolute(400,100);
+  lift2.move_absolute(-400,100);
+  pros::delay(200);
+  chassis.pid_turn_set(90_deg, 50);
+   //turn to goal
+  chassis.pid_wait();
+    pros::delay(50);
+  chassis.pid_drive_set(7.2_in, 40,false); 
+  //drive into goal without going too far in
+  chassis.pid_wait();
+  pros::delay(50);
+  lift.move_relative(-2000,50);
+  lift2.move_relative(2000,50); 
+  //score pin into goal
+  pros::delay(300);
+  claw.move(-127); 
+  //open claw to release pin
+  pros::delay(100);
+  chassis.pid_drive_set(-8_in, 85,false);
+  chassis.pid_wait();
+  chassis.pid_turn_set(37.4_deg, 95);
+  //turn to pin and cup near the parking zone
+  chassis.pid_wait();
+    claw.move(127);
+    pros::delay(20);
+  chassis.pid_drive_set(15_in, 80,false);
+  chassis.pid_wait();
+  chassis.pid_drive_set(7_in, 50,false); 
+  //go slowly into the pin and cup to not knock them over
+  chassis.pid_wait();
+  pros::delay(160);
+    claw.move(127);
   pros::delay(500);
-    claw.set_value(true);
+  lift.move_absolute(400,100);
+  lift2.move_absolute(-400,100); 
+  //raise the pin and cup so it doesn't drag on the ground
   pros::delay(500);
-  chassis.pid_drive_set(-3_in, 70,false);
+  chassis.pid_turn_set(163_deg, 70); 
+  //turn to goal
   chassis.pid_wait();
-  chassis.pid_turn_set(60_deg, 70);
-  chassis.pid_wait();
-  chassis.pid_drive_set(21_in, 70, false);
-  chassis.pid_wait();
-  chassis.pid_turn_set(-12_deg, 60);
-  chassis.pid_wait();
-  chassis.pid_drive_set(7_in, 16, false);
-  chassis.pid_wait_until(6.3_in);
- // pros::delay(500);
-  claw.set_value(false);
+      lift.move_absolute(800,100);
+  lift2.move_absolute(-800,100);
+  //life pin and cup higher above the scored preload
   pros::delay(500);
-  lift.move_relative(600,100);
-  lift2.move_relative(-600,100);
-  chassis.pid_turn_set(-123_deg,70);
+  chassis.pid_drive_set(8_in, 70, false);
   chassis.pid_wait();
-  chassis.pid_drive_set(12_in,30,false);
-  chassis.pid_wait();
-  lift.move_relative(-650,100);
-  lift2.move_relative(650,100);
+  lift.move_absolute(-900,127);
+  lift2.move_absolute(900,127);
+    //drop the pin and cup onto the goal
   pros::delay(500);
-  claw.set_value(true);
+  claw.move(-127);
+  chassis.pid_drive_set(-9_in,40,false);
+  //back up from goal
+  chassis.pid_wait();
+  chassis.pid_turn_set(118_deg,100,false);
+  //turn to the second pin and cup near the matchload zone
+  chassis.pid_wait();
+    claw.move(127);
+  chassis.pid_drive_set(23_in,100,false);
+  chassis.pid_wait();
+  chassis.pid_drive_set(11_in,42,false);
+  //slowly drive into pin and cup to not knock them over
+  chassis.pid_wait();
+  claw.move(127);
+  pros::delay(500);
+  lift.move_absolute(600,100);
+  lift2.move_absolute(-600,100);
+  //lift up pin and cup so it doesn't drag on the ground
+  chassis.pid_turn_set(-90_deg,50,false);
+  //turn to goal, slowly as to not tip
+  chassis.pid_wait();
+  lift.move_absolute(1000,100);
+  lift2.move_absolute(-1000,100);
+  //lift higher above scored pin and cup
+  chassis.pid_drive_set(15_in,100,false); 
+  //go to goal
+  chassis.pid_wait();
+  lift.move_absolute(-900,100);
+  lift2.move_absolute(900,100);
+  //score pin and cup
+  chassis.pid_drive_set(35_in,100,false); //back up from goal to loader 
+  chassis.pid_wait();
+  chassis.pid_turn_set(180_deg, 100); //turn to loader
+  chassis.pid_wait();
+    claw.move(127);
+  //chassis.pid_drive_set(-12,127,false);
+//   chassis.pid_turn_set(23_deg, 60);
+//   chassis.pid_wait();
+//   chassis.pid_drive_set(7_in, 16, false);
+//   chassis.pid_wait_until(6.3_in);
+//   pros::delay(500);
+//   claw.set_value(false);
+//   pros::delay(500);
+//  lift.move_relative(600,100);
+//  lift2.move_relative(-600,100);
+//  chassis.pid_turn_set(123_deg,70);
+//  chassis.pid_wait();
+//  chassis.pid_drive_set(12_in,30,false);
+//  chassis.pid_wait();
+//  lift.move_relative(-650,100);
+//  lift2.move_relative(650,100);
+//  pros::delay(500);
+//  claw.set_value(true);
 }
 
 ///
 // Drive Example
 ///
-void drive_example() {
-  // The first parameter is target inches
-  // The second parameter is max speed the robot will drive at
-  // The third parameter is a boolean (true or false) for enabling/disabling a slew at the start of drive motions
-  // for slew, only enable it when the drive distance is greater than the slew distance + a few inches
-
-  chassis.pid_drive_set(24_in, DRIVE_SPEED, false);
+void tune_drivestraight() {
+  chassis.pid_drive_set(24_in,80,false);
   chassis.pid_wait();
-
-
-
+  pros::delay(500);
+  chassis.pid_drive_set(-24_in,80,false);
+  chassis.pid_wait();
 }
 
 ///
 // Turn Example
 ///
-void turn_example() {
-  // The first parameter is the target in degrees
-  // The second parameter is max speed the robot will drive at
-
-  chassis.pid_turn_set(-90_deg, 90);
+void tune_driveturn() {
+//degrees then speed
+  chassis.pid_turn_set(90_deg, 90);
   chassis.pid_wait();
-
+  pros::delay(500);
   chassis.pid_turn_set(0_deg, 90);
-  chassis.pid_wait(); 
+  chassis.pid_wait();
 }
 
 ///
