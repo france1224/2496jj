@@ -10,7 +10,7 @@ ez::tracking_wheel horiz_tracker( 4,2.75, -1.64,1);  // perpendicular
 // Chassis constructor
 ez::Drive chassis(
     // These are your drive motors, the first motor is used for sensing!
-    {-1, -2, -3},     // Left Chassis Ports (negative port will reverse it!)
+    {-4, -2, -3},     // Left Chassis Ports (negative port will reverse it!)
     {10, 9, 8},  // Right Chassis Ports (negative port will reverse it!)
 
     16,      // IMU Port
@@ -138,7 +138,7 @@ void autonomous() {
   to be consistent
   */
 //ez::as::auton_selector.selected_auton_call(); 
- auton_goalonright();
+ auton_farside();
 }
 
 /**

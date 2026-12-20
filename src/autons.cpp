@@ -15,9 +15,9 @@ const int SWING_SPEED = 110;
 ///
 void default_constants() {
   // P, I, D, and Start I
- chassis.pid_heading_constants_set(24.0, 0.0, 20.0);
-chassis.pid_drive_constants_set(16.0, 0.0, 140.0);    // Fwd/rev constants, used for odom and non odom motions
-  chassis.pid_turn_constants_set(3.0, 0.05, 19.5, 15.0);  // Turn in place constants
+ chassis.pid_heading_constants_set(24.0, 0.0, 30.0);
+chassis.pid_drive_constants_set(16.0, 0.0, 145.0);    // Fwd/rev constants, used for odom and non odom motions
+  chassis.pid_turn_constants_set(3.0, 0.05, 20, 15.0);  // Turn in place constants
   chassis.pid_swing_constants_set(6.0, 0.0, 65.0);           // Swing constants
   chassis.pid_odom_angular_constants_set(6.5, 0.0, 52.5);    // Angular control for odom motions
   chassis.pid_odom_boomerang_constants_set(5.8, 0.0, 32.5);  // Angular control for boomerang motions
@@ -50,20 +50,20 @@ chassis.pid_drive_constants_set(16.0, 0.0, 140.0);    // Fwd/rev constants, used
 
 //Autos!!
 void auton_farside(){
-chassis.pid_drive_set(-0.5, 127,false);
+  chassis.pid_drive_set(-0.5, 127,false);
    //Drive into the wall to make sure the robot is aligned
   chassis.pid_wait();
   claw.move(127);
   lift.move_absolute(2000,127);
   lift2.move_absolute(-2000,127);
    //flip toggles down to alliance color
-  pros::delay(1200);
-  chassis.pid_drive_set(19_in, 70,true); 
+  pros::delay(900);
+  chassis.pid_drive_set(20.3_in, 80,true); 
   chassis.pid_wait();
   lift.move_absolute(400,100);
   lift2.move_absolute(-400,100);
   pros::delay(200);
-  chassis.pid_turn_set(-90_deg, 50);
+  chassis.pid_turn_set(-90_deg, 70);
    //turn to goal
   chassis.pid_wait();
     pros::delay(50);
@@ -71,15 +71,15 @@ chassis.pid_drive_set(-0.5, 127,false);
   //drive into goal without going too far in
   chassis.pid_wait();
   pros::delay(50);
-  lift.move_relative(-2000,50);
-  lift2.move_relative(2000,50); 
+  lift.move_relative(-2000,60);
+  lift2.move_relative(2000,60); 
   //score pin into goal
-  pros::delay(300);
+  pros::delay(200);
   claw.move(-127); 
   //open claw to release pin
   pros::delay(100);
-  chassis.pid_drive_set(-8_in, 85,false);
-  chassis.pid_wait();  
+  chassis.pid_drive_set(-11_in, 85,false);
+  chassis.pid_wait();
 }
 //   chassis.pid_drive_set(9_in, 70,false); //drive to goal
 //   chassis.pid_wait();
@@ -129,37 +129,37 @@ void auton_goalonright(){
   lift.move_absolute(2000,127);
   lift2.move_absolute(-2000,127);
    //flip toggles down to alliance color
-  pros::delay(1200);
-  chassis.pid_drive_set(19_in, 70,true); 
+  pros::delay(900);
+  chassis.pid_drive_set(20.4_in, 80,true); 
   chassis.pid_wait();
   lift.move_absolute(400,100);
   lift2.move_absolute(-400,100);
   pros::delay(200);
-  chassis.pid_turn_set(90_deg, 50);
+  chassis.pid_turn_set(90_deg, 70);
    //turn to goal
   chassis.pid_wait();
     pros::delay(50);
-  chassis.pid_drive_set(7.2_in, 40,false); 
+  chassis.pid_drive_set(7_in, 40,false); 
   //drive into goal without going too far in
   chassis.pid_wait();
   pros::delay(50);
-  lift.move_relative(-2000,50);
-  lift2.move_relative(2000,50); 
+  lift.move_relative(-2000,60);
+  lift2.move_relative(2000,60); 
   //score pin into goal
-  pros::delay(300);
+  pros::delay(200);
   claw.move(-127); 
   //open claw to release pin
   pros::delay(100);
-  chassis.pid_drive_set(-8_in, 85,false);
+  chassis.pid_drive_set(-11_in, 85,false);
   chassis.pid_wait();
-  chassis.pid_turn_set(37.4_deg, 95);
+  chassis.pid_turn_set(49_deg, 95);
   //turn to pin and cup near the parking zone
   chassis.pid_wait();
     claw.move(127);
     pros::delay(20);
-  chassis.pid_drive_set(15_in, 80,false);
+  chassis.pid_drive_set(14_in, 80,false);
   chassis.pid_wait();
-  chassis.pid_drive_set(7_in, 50,false); 
+  chassis.pid_drive_set(15_in, 40,false); 
   //go slowly into the pin and cup to not knock them over
   chassis.pid_wait();
   pros::delay(160);
@@ -169,21 +169,22 @@ void auton_goalonright(){
   lift2.move_absolute(-400,100); 
   //raise the pin and cup so it doesn't drag on the ground
   pros::delay(500);
-  chassis.pid_turn_set(163_deg, 70); 
+  chassis.pid_turn_set(172_deg, 70); 
   //turn to goal
   chassis.pid_wait();
-      lift.move_absolute(800,100);
+        lift.move_absolute(800,100);
   lift2.move_absolute(-800,100);
   //life pin and cup higher above the scored preload
   pros::delay(500);
-  chassis.pid_drive_set(8_in, 70, false);
+  chassis.pid_drive_set(19_in, 70, false);
   chassis.pid_wait();
-  lift.move_absolute(-900,127);
-  lift2.move_absolute(900,127);
+  lift.move_absolute(-1000,60);
+  lift2.move_absolute(1000,60);
     //drop the pin and cup onto the goal
-  pros::delay(500);
+  pros::delay(200);
   claw.move(-127);
-  chassis.pid_drive_set(-9_in,40,false);
+   pros::delay(300);
+  chassis.pid_drive_set(-9.6_in,40,false);
   //back up from goal
   chassis.pid_wait();
   chassis.pid_turn_set(118_deg,100,false);
@@ -192,7 +193,7 @@ void auton_goalonright(){
     claw.move(127);
   chassis.pid_drive_set(23_in,100,false);
   chassis.pid_wait();
-  chassis.pid_drive_set(11_in,42,false);
+  chassis.pid_drive_set(16_in,42,false);
   //slowly drive into pin and cup to not knock them over
   chassis.pid_wait();
   claw.move(127);
@@ -200,23 +201,29 @@ void auton_goalonright(){
   lift.move_absolute(600,100);
   lift2.move_absolute(-600,100);
   //lift up pin and cup so it doesn't drag on the ground
-  chassis.pid_turn_set(-90_deg,50,false);
+  chassis.pid_turn_set(-96_deg,50,false);
   //turn to goal, slowly as to not tip
   chassis.pid_wait();
-  lift.move_absolute(1000,100);
-  lift2.move_absolute(-1000,100);
+  lift.move_absolute(1600,100);
+  lift2.move_absolute(-1600,100);
   //lift higher above scored pin and cup
-  chassis.pid_drive_set(15_in,100,false); 
+  chassis.pid_drive_set(12_in,100,false); 
   //go to goal
   chassis.pid_wait();
-  lift.move_absolute(-900,100);
-  lift2.move_absolute(900,100);
+  lift.move_absolute(-900,50);
+  lift2.move_absolute(900,50);
   //score pin and cup
-  chassis.pid_drive_set(35_in,100,false); //back up from goal to loader 
+  pros::delay(300);
+    claw.move(-127);
+  chassis.pid_drive_set(-8_in,100,false); //back up from goal to middle 
   chassis.pid_wait();
-  chassis.pid_turn_set(180_deg, 100); //turn to loader
+  chassis.pid_turn_set(-45_deg,100,false);
+    chassis.pid_wait();
+      chassis.pid_drive_set(56_in,100,false); //go to iddle
   chassis.pid_wait();
-    claw.move(127);
+  // chassis.pid_turn_set(180_deg, 100); //turn to loader
+  // chassis.pid_wait();
+  //   claw.move(127);
   //chassis.pid_drive_set(-12,127,false);
 //   chassis.pid_turn_set(23_deg, 60);
 //   chassis.pid_wait();
